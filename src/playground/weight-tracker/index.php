@@ -1,25 +1,10 @@
-<html>
-<head>
-    <title>Weight Tracker</title>
-    <link rel="stylesheet" type="text/css" href="weight-tracker.css">
-    <link rel="stylesheet" href="//code.jquery.com/ui/1.11.1/themes/smoothness/jquery-ui.css">
-</head>
-<body>
 <?php
 
-    $username = "";
-    $password = "";
-    $hostname = "";
-    $database = "";
+    require __DIR__ . '/config.php';
 
     // connect to database
     $dbhandle = mysqli_connect($hostname, $username, $password, $database)
     or die("Unable to connect to MySQL");
-    echo "Connected to MySQL<br>";
-
-    // select database
-    $selected = mysqli_select_db($dbhandle, $database)
-    or die("Could not select database");
 
     $order = "SELECT id, date, weight FROM weight_tracker ORDER BY Date ASC";
 
@@ -27,52 +12,114 @@
     $result = mysqli_query($dbhandle, $order);
 
     // fetch data
+    $entries = array();
     while ($row = mysqli_fetch_array($result)) {
-        $entry .= "['".$row['date']."',".$row['weight']."],";
+        $entries[] = array($row['date'], (float) $row['weight']);
     }
 
     // close the connection
     mysqli_close($dbhandle);
+
+    // summary stats
+    $count = count($entries);
+    $currentYear = date('Y');
+    $ytdTotal = 0;
+    $ytdCount = 0;
+    foreach ($entries as $entry) {
+        if (substr($entry[0], 0, 4) === $currentYear) {
+            $ytdTotal += $entry[1];
+            $ytdCount++;
+        }
+    }
+
+    $latestWeight = '—';
+    $latestDate = 'No entries yet';
+    $years = 0;
+    if ($count > 0) {
+        $last = $entries[$count - 1];
+        $latestWeight = number_format($last[1], 1);
+        $latestDate = date('M j, Y', strtotime($last[0]));
+        $years = (int) round((strtotime($last[0]) - strtotime($entries[0][0])) / (365.25 * 86400));
+    }
+    $ytdAverage = $ytdCount > 0 ? number_format($ytdTotal / $ytdCount, 1) : '—';
+
 ?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Weight Tracker</title>
+    <link rel="stylesheet" type="text/css" href="weight-tracker.css">
+</head>
+<body>
 
-<div id="chart_div" style="width: 100%; height: 400px;"></div>
+<a href="/playground" class="back-link">← Playground</a>
 
-<form method="post" action="input.php">
-    <fieldset>
-        <label for="date">Date</label>
-        <input type="datetime" id="date" name="date" class="form-text" required/>
-        <p class="form-help">Enter date of entry in YYYY-MM-DD format.</p>
-    </fieldset>
+<h1>Weight Tracker</h1>
 
-    <fieldset>
-        <label for="weight">Weight</label>
-        <input type="text" id="weight" name="weight" class="form-text" maxlength="6" size="6" required/>
-        <p class="form-help">Enter weight on date of entry.</p>
-    </fieldset>
+<div class="stats">
+    <div class="card">
+        <div class="stat-label">Latest</div>
+        <div class="stat-value"><?php echo $latestWeight ?> <span class="stat-unit">lbs</span></div>
+        <div class="stat-note"><?php echo $latestDate ?></div>
+    </div>
+    <div class="card">
+        <div class="stat-label">Average</div>
+        <div class="stat-value"><?php echo $ytdAverage ?> <span class="stat-unit">lbs</span></div>
+        <div class="stat-note">Year to date</div>
+    </div>
+    <div class="card">
+        <div class="stat-label">Entries</div>
+        <div class="stat-value"><?php echo $count ?></div>
+        <div class="stat-note">Across <?php echo $years ?> <?php echo $years === 1 ? 'year' : 'years' ?></div>
+    </div>
+</div>
 
-    <fieldset>
-        <label for="pin">Secret</label>
-        <input type="text" id="pin" name="pin" class="form-text" autocapitalize="off" required/>
-        <p class="form-help">No hints here.</p>
-    </fieldset>
+<div class="card chart-card">
+    <div id="chart_div"></div>
+</div>
 
-    <div class="clearfix"></div>
+<form method="post" action="input.php" class="card entry-form">
+    <h2>Add an entry</h2>
+    <div class="form-row">
+        <div class="form-field">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" class="form-control" value="<?php echo date('Y-m-d') ?>" required/>
+        </div>
 
-    <fieldset class="form-actions">
-        <input type="submit" value="Submit" />
-    </fieldset>
+        <div class="form-field">
+            <label for="weight">Weight</label>
+            <div class="input-group">
+                <input type="number" id="weight" name="weight" class="form-control" step="0.1" min="0" inputmode="decimal" required/>
+                <span class="input-group-text">lbs</span>
+            </div>
+        </div>
+
+        <div class="form-field">
+            <label for="pin">Secret</label>
+            <input type="password" id="pin" name="pin" class="form-control" autocomplete="off" autocapitalize="off" required/>
+            <span class="form-text">No hints here.</span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn">Save entry</button>
+        </div>
+    </div>
 </form>
 
-<script type="text/javascript" src="https://www.google.com/jsapi"></script>
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
 <script type="text/javascript">
-    google.load("visualization", "1", {packages:["corechart"]});
-    google.setOnLoadCallback(drawChart);
+    google.charts.load("current", {packages:["corechart"]});
+    google.charts.setOnLoadCallback(drawChart);
     function drawChart() {
 
 		// Raw data
-		const rawData = [
-			<?php echo $entry ?>
-		];
+		const rawData = <?php echo json_encode($entries) ?>;
+
+		if (rawData.length === 0) {
+			return;
+		}
 
 		// Convert strings to Date objects
 		const parsedData = rawData.map(([dateStr, weight]) => {
@@ -84,19 +131,6 @@
 
 		// Sort by date
 		parsedData.sort((a, b) => a[0] - b[0]);
-
-		// Determine start and end date
-		const startDate = new Date("2010-08-01");
-		const endDate = new Date(parsedData[parsedData.length - 1][0]);
-		endDate.setDate(1); // round to first of month
-
-		// Build a full array with nulls for empty months
-		const monthlyTimeline = [];
-		let current = new Date(startDate);
-		while (current <= endDate) {
-			monthlyTimeline.push(new Date(current)); // clone date
-			current.setMonth(current.getMonth() + 1);
-		}
 
 		// Combine null months and real data
 		const fullData = [['Date', 'Weight', { type: 'string', role: 'tooltip' }]];
@@ -120,7 +154,7 @@
 					lastYear++;
 				}
 				const missingDate = new Date(lastYear, lastMonth, 1);
-                const missingTooltip = month + ' ' + year + ': No data';
+				const missingTooltip = `${missingDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}: No data`;
 				fullData.push([missingDate, null, missingTooltip]);
 			}
 
@@ -131,33 +165,61 @@
 
 		const data = google.visualization.arrayToDataTable(fullData);
 
+		// Horizontal gridlines every 10 lbs, spanning the data's range
+		const weights = parsedData.map(([, weight]) => weight);
+		const yMin = Math.floor(Math.min(...weights) / 10) * 10;
+		const yMax = Math.ceil(Math.max(...weights) / 10) * 10;
+		const yAxisTicks = [];
+		for (let w = yMin; w <= yMax; w += 10) {
+			yAxisTicks.push(w);
+		}
+		if (yAxisTicks.length === 1) {
+			yAxisTicks.push(yMin + 10);
+		}
+
+		const axisText = {
+			color: '#6c757d',
+			fontSize: 13
+		};
+
 		const options = {
-			title: 'Weight Tracker',
-			curveType: 'function',
+			fontName: 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif',
+			colors: ['#0d98e3'],
+			lineWidth: 2,
+			chartArea: {
+				left: 56,
+				right: 16,
+				top: 16,
+				bottom: 40
+			},
 			hAxis: {
-				format: 'MMM yyyy',
-				textStyle: {
-					fontSize: 14,
+				textStyle: axisText,
+				baselineColor: '#dee2e6',
+				gridlines: {
+					color: '#e9ecef'
 				},
 				minorGridlines: {
 					color: 'none'
-				},
-				gridlines: {
-
-					count: -1
 				}
 			},
 			vAxis: {
+				textStyle: axisText,
+				baselineColor: '#dee2e6',
+				ticks: yAxisTicks,
+				viewWindow: {
+					min: yAxisTicks[0],
+					max: yAxisTicks[yAxisTicks.length - 1]
+				},
+				gridlines: {
+					color: '#e9ecef'
+				},
 				minorGridlines: {
 					color: 'none'
-				},
-				textStyle: {
-					fontSize: 14
 				}
 			},
 			tooltip: {
 				textStyle: {
-					color: '#6c757d',
+					color: '#212529',
 					fontSize: 14
 				}
 			},
@@ -167,16 +229,59 @@
 			interpolateNulls: false
 		};
 
-		const chart = new google.visualization.LineChart(document.getElementById('chart_div'));
-		chart.draw(data, options);
+		// Pick x-axis ticks that fit the chart's width: one label per year,
+		// or "MMM yyyy" every few months when there's room for it.
+		const firstDate = parsedData[0][0];
+		const lastDate = parsedData[parsedData.length - 1][0];
+		const spanMonths = (lastDate.getFullYear() - firstDate.getFullYear()) * 12 + lastDate.getMonth() - firstDate.getMonth() + 1;
+
+		function xAxisTicks(plotWidth) {
+			const steps = [1, 2, 3, 6, 12, 24, 36, 60];
+			let step = steps[steps.length - 1];
+			for (const s of steps) {
+				const labelWidth = s < 12 ? 90 : 50;
+				if ((spanMonths / s) * labelWidth <= plotWidth) {
+					step = s;
+					break;
+				}
+			}
+
+			// Every tick gets a vertical gridline; ticks with an empty label
+			// keep a line on every year even when only some years are labelled.
+			const ticks = [];
+			if (step < 12) {
+				const d = new Date(firstDate.getFullYear(), Math.ceil(firstDate.getMonth() / step) * step, 1);
+				while (d <= lastDate) {
+					ticks.push({ v: new Date(d), f: d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) });
+					d.setMonth(d.getMonth() + step);
+				}
+			} else {
+				const years = step / 12;
+				for (let y = firstDate.getFullYear() + 1; y <= lastDate.getFullYear(); y++) {
+					ticks.push({ v: new Date(y, 0, 1), f: y % years === 0 ? String(y) : '' });
+				}
+			}
+			return ticks;
+		}
+
+		const container = document.getElementById('chart_div');
+		const chart = new google.visualization.LineChart(container);
+
+		function render() {
+			const plotWidth = container.clientWidth - options.chartArea.left - options.chartArea.right;
+			options.hAxis.ticks = xAxisTicks(plotWidth);
+			chart.draw(data, options);
+		}
+
+		render();
+
+		// Redraw at the new width when the window is resized
+		let resizeTimer;
+		window.addEventListener('resize', () => {
+			clearTimeout(resizeTimer);
+			resizeTimer = setTimeout(render, 150);
+		});
     }
-</script>
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.10.4/jquery-ui.min.js"></script>
-<script type="text/javascript">
-    $(function() {
-        $("#date").datepicker({ dateFormat: 'yy-mm-dd' });
-    });
 </script>
 
 </body>

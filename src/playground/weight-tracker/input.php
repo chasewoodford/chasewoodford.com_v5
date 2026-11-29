@@ -1,13 +1,10 @@
 <?php
 
+require __DIR__ . '/config.php';
+
 $pin = $_POST['pin'];
 
-if ($pin === "") {
-
-    $username = "";
-    $password = "";
-    $hostname = "";
-    $database = "";
+if ($secret_pin !== "" && $pin === $secret_pin) {
 
     // Connect to database
     $dbhandle = mysqli_connect($hostname, $username, $password, $database)
@@ -41,6 +38,6 @@ if ($pin === "") {
 
 <script type="text/javascript" language="JavaScript">
     setTimeout(function () {
-        location.href = 'https://www.chasewoodford.com/playground/weight-tracker';
+        location.href = './';
     }, 5000);
 </script>
