@@ -1,5 +1,5 @@
 // Matches the main site's Bootstrap 5 theme without loading all of Bootstrap.
-// Compile with: npx sass --no-source-map src/playground/weight-tracker/weight-tracker.scss src/playground/weight-tracker/weight-tracker.css
+// Compile (minified) with: npx sass --no-source-map --style=compressed src/playground/weight-tracker/weight-tracker.scss src/playground/weight-tracker/weight-tracker.css
 
 $body-color: #212529;
 $muted: #6c757d;
