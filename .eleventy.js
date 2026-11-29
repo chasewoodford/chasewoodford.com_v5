@@ -15,7 +15,10 @@ module.exports = (config) => {
 	// and copying it twice fails on a clean build (EPERM on Windows)
 	config.addPassthroughCopy("src/playground/service-unavailable/sidewalk/index.html");
 
-	config.addPassthroughCopy("src/playground/weight-tracker");
+	// Skip local credentials and files the server doesn't need
+	config.addPassthroughCopy("src/playground/weight-tracker", {
+		filter: ["**/*", "!config.php", "!config.example.php", "!*.scss"]
+	});
 
 	config.addPlugin(pluginDate);
 	config.addPlugin(syntaxHighlight);

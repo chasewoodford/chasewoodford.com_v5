@@ -2,33 +2,51 @@
 
 require __DIR__ . '/config.php';
 
-$pin = $_POST['pin'];
+// Return false on errors instead of throwing
+mysqli_report(MYSQLI_REPORT_OFF);
 
-if ($secret_pin !== "" && $pin === $secret_pin) {
+// Read a form field as a trimmed string, ignoring anything that isn't one (e.g. pin[]=)
+function post_value($key) {
+    return isset($_POST[$key]) && is_string($_POST[$key]) ? trim($_POST[$key]) : '';
+}
 
-    // Connect to database
-    $dbhandle = mysqli_connect($hostname, $username, $password, $database)
-    or die("Unable to connect to MySQL");
-    echo "Connected to MySQL<br>";
+$pin = post_value('pin');
 
-    // Select database
-    $selected = mysqli_select_db($dbhandle, $database)
-    or die("Could not select database");
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $secret_pin !== "" && hash_equals($secret_pin, $pin)) {
 
-    // Retrieve form values
-    $date = $_POST['date'];
-    $weight = $_POST['weight'];
+    // Retrieve and validate form values
+    $date = post_value('date');
+    $weight = post_value('weight');
 
-    // Insert statement
-    $order = "INSERT INTO weight_tracker (date, weight)
-                VALUES ('$date','$weight')";
+    $parsedDate = DateTime::createFromFormat('!Y-m-d', $date);
+    $validDate = $parsedDate !== false && $parsedDate->format('Y-m-d') === $date;
+    $validWeight = preg_match('/^\d{1,4}(\.\d)?$/', $weight) === 1 && (float) $weight > 0;
 
-    // Declare order variable
-    $result = mysqli_query($dbhandle, $order);
-    if ($result) {
-        echo("Input data is great success! " . $date . " and " . $weight);
+    if (!$validDate || !$validWeight) {
+        echo "Input data is #fail. Check the date and weight.";
     } else {
-        echo("Input data is #fail");
+        // Connect to database
+        $dbhandle = mysqli_connect($hostname, $username, $password, $database)
+        or die("Unable to connect to MySQL");
+
+        // Insert with a prepared statement so form values can't change the query
+        $stmt = mysqli_prepare($dbhandle, "INSERT INTO weight_tracker (date, weight) VALUES (?, ?)");
+        $result = $stmt
+            && mysqli_stmt_bind_param($stmt, 'ss', $date, $weight)
+            && mysqli_stmt_execute($stmt);
+
+        if ($result) {
+            echo "Input data is great success! "
+                . htmlspecialchars($date, ENT_QUOTES, 'UTF-8') . " and "
+                . htmlspecialchars($weight, ENT_QUOTES, 'UTF-8');
+        } else {
+            echo "Input data is #fail";
+        }
+
+        if ($stmt) {
+            mysqli_stmt_close($stmt);
+        }
+        mysqli_close($dbhandle);
     }
 } else {
     echo "No, no, no. That's all wrong. All wrong.";
