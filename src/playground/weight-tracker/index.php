@@ -98,7 +98,7 @@
 
         <div class="form-field">
             <label for="pin">Secret</label>
-            <input type="password" id="pin" name="pin" class="form-control" autocomplete="off" autocapitalize="off" required/>
+            <input type="password" id="pin" name="pin" class="form-control" autocomplete="new-password" autocapitalize="off" required/>
             <span class="form-text">No hints here.</span>
         </div>
 
