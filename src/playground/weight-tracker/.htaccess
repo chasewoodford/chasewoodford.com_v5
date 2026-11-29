@@ -1,0 +1,12 @@
+# config.php holds credentials: block direct web requests for it.
+# PHP can still include it; this only stops it being fetched by URL,
+# including if PHP ever stops running and it would be served as plain text.
+<Files "config.php">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</Files>
