@@ -4,6 +4,8 @@ const { DateTime } = require("luxon");
 
 module.exports = (config) => {
 
+	// Site-wide Apache config (redirects, compression, caching)
+	config.addPassthroughCopy("src/.htaccess");
 	config.addPassthroughCopy( "src/assets");
 	config.addPassthroughCopy( "src/resources");
 
