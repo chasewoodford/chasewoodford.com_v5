@@ -3,4 +3,3 @@ node_modules/
 /dist
 /src/resources/
 /src/playground/weight-tracker/config.php
-package-lock.json
