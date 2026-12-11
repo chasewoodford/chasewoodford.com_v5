@@ -5,6 +5,9 @@ date: 2019-02-23
 tags: ["post"]
 ---
 
+*Update, December 2026: PhotoBiz changed how sites load their JavaScript, which broke the original version of this
+code. The code below has been rewritten in plain JavaScript and works with the current setup.*
+
 In this article, we'll walk through how to enhance the user experience of your PhotoBiz website by adding infinite
 scrolling to a Pinboard page template.
 
@@ -40,19 +43,13 @@ across 3 columns, with a Last Item Link with the text Load More. Note: while the
 applied to any Images element layout, this article's code assumes the layout being used is Pinboard; tweaks to the code 
 will be required if a different layout is used.
 
-If we cracked open the Developer Console in Google Chrome, switched over to the Network tab and re-loaded the site, we'd
-see something like this:
-
-<div class="text-center"><img class="mw-100 mb-4 shadow border" src="blog-infiniteScrollingPhotoBizWebsite-002.png" alt="Google Chrome Developer Console view" /></div>
-
-We see that PhotoBiz is loading one main stylesheet (the .css file) and one main JavaScript file (the .js file), along 
-with other site assets, like fonts and images. Looking specifically at the main JavaScript file, we can see the first 
-library loaded is <a href="https://jquery.com/" target="_blank" rel="noopener noreferrer">jQuery</a>. This is notable 
-because it informs us on how we can write our custom JavaScript code to make the infinite scrolling work.
+PhotoBiz controls how its own scripts are bundled and loaded, and it can change that at any time. So rather than rely
+on anything PhotoBiz loads, we'll write our custom code in plain JavaScript, which needs nothing else on the page to
+work, and we'll wait until the page has finished loading before running it.
 
 So we have our Portfolio page. It's built using an Images element. It's composed of a bunch of images displayed using
-the Pinboard layout with a Load More link. We also know that PhotoBiz is packaging up our CSS and JS nicely so that the
-site runs quickly, and that we have jQuery at our disposal. With our exploration complete, let's begin implementation.
+the Pinboard layout with a Load More link. And we know our custom code should be self-contained, so it keeps working no
+matter how PhotoBiz loads its own scripts. With our exploration complete, let's begin implementation.
 
 <h4 class="mt-5 mb-3">Solution</h4>
 
@@ -78,27 +75,41 @@ infinite scrolling effect.
 Let's start with adding the JavaScript. Here's the code that we should add to the <code>&lt;BODY&gt;</code> tag:
 
 <pre class="rounded-4 mb-3"><code class="language-javascript">&lt;script&gt;
-ScrollActivate();
+window.addEventListener('load', () =&gt; {
+    ScrollActivate();
+});
 
 function ScrollActivate() {
-    $(document).on("scroll", function () {
-        if ($(window).scrollTop() + $(window).height() &gt; $(document).height() - 500) {
-            $(document).off("scroll");
-            $( ".js-load-more-pinboard-items" ).trigger( "click" );
+    function onScroll() {
+        const scrollTop = window.scrollY || window.pageYOffset;
+        const windowHeight = window.innerHeight;
+        const documentHeight = document.documentElement.scrollHeight;
+
+        if (scrollTop + windowHeight &gt; documentHeight - 500) {
+            document.removeEventListener("scroll", onScroll);
+            const button = document.querySelector(".js-load-more-pinboard-items");
+            if (button) {
+                button.click();
+            }
             setTimeout(ScrollActivate, 1000);
         }
-    });
+    }
+
+    document.addEventListener("scroll", onScroll);
 }
 &lt;/script&gt;
 </code></pre>
 
-We write our JavaScript within a <code>&lt;script&gt;</code> tag, which tells the browser how to handle the code. We
-have one function called <code>ScrollActivate</code>. This function says when a user scrolls down the page, if the
-amount scrolled is greater than the document height minus 500 pixels, remove the scroll event handler, then trigger a
-click event on the Load More link (which we target using the default classname "js-load-more-pinboard-items", which
-PhotoBiz injects into the link element by default). This trigger will load the next batch of images. Then we say to
-recall this function after 1000 milliseconds (1 second), which will set another scroll handler that will wait for the
-user to scroll again before loading the next batch of images.
+We write our JavaScript within a <code>&lt;script&gt;</code> tag, which tells the browser how to handle the code. First,
+we wait for the window's <code>load</code> event, which fires once the whole page, including PhotoBiz's own scripts and
+images, has finished loading. Then we call <code>ScrollActivate</code>. This function adds a scroll listener called
+<code>onScroll</code>, which checks whether the amount scrolled plus the height of the window is greater than the page
+height minus 500 pixels. Once the user gets that close to the bottom, it removes the scroll listener so it doesn't fire
+repeatedly, then finds the Load More link (which we target using the classname "js-load-more-pinboard-items", which
+PhotoBiz adds to the link element by default) and clicks it. This click loads the next batch of images. The
+<code>if (button)</code> check keeps the code from erroring if the link isn't on the page. Then we say to recall
+<code>ScrollActivate</code> after 1000 milliseconds (1 second), which sets up another scroll listener that waits for
+the user to scroll again before loading the next batch of images.
 
 Next, let's hide the Load More link from the user's view. Here's the code that we should add to the <code>
 &lt;HEAD&gt;</code> tag to do that:
@@ -120,15 +131,16 @@ Instead, as we scroll down the page, new images should automatically load onto t
 effect.
 
 <h4 class="mt-5 mb-3">In Conclusion</h4>
+
 Adding infinite scrolling to a page full of images can really add a nice, modern touch to the user experience. The user
 can just keep scrolling and scrolling and scrolling to their heart's content with virtually no interruption. It can also
 be a plus for site performance—instead of loading a ton of images at once, images are loaded on demand. And though
 infinite scrolling is not an option available by default in PhotoBiz, it's a relatively easy feature to add to your
-site.
+site. 
 
 You may need to play around with the "500" value in the JavaScript depending on your site's particular needs. (
 Increasing this value will trigger the loading of the next batch of images sooner.) Likewise, if you use a layout other
-than Pinboard, you may need to change the classname used in the JavaScript line <code>$(".js-load-more-pinboard-items").trigger("click");</code> 
+than Pinboard, you may need to change the classname used in the JavaScript line <code>document.querySelector(".js-load-more-pinboard-items");</code> 
 because, as the classname suggests, it's specific to the Pinboard layout.
 
 If you've found this article useful, I'd love to hear from you and check out your site. I'm also happy to lend a helping
