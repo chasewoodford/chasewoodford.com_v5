@@ -76,5 +76,5 @@ jobs:
             set sftp:connect-program 'ssh -a -x -o StrictHostKeyChecking=yes';
             set net:max-retries 2;
             open --env-password -u \"$SFTP_USERNAME\" sftp://$SFTP_HOST;
-            mirror --reverse --verbose --no-perms --parallel=4 $DRY_RUN --exclude-glob config.php dist .
+            mirror --reverse --verbose --no-perms --overwrite --parallel=4 $DRY_RUN --exclude-glob config.php dist .
           "
