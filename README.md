@@ -7,6 +7,10 @@ Personal website for Chase Woodford built with [11ty](https://www.11ty.dev/), [N
 
 Run 11ty with hot reload at localhost:8080
 
+## Deploy
+
+Pushing to `main` builds the site and deploys it automatically (see `.github/workflows/deploy.yml`). The deploy only uploads; files removed from the repo need deleting from the server by hand.
+
 ## Production Notes
 
 - Generate webp files using following FFmpeg command after converting screen recording to MP4
