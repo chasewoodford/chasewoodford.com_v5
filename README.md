@@ -9,7 +9,12 @@ Run 11ty with hot reload at localhost:8080
 
 ## Deploy
 
-Pushing to `main` builds the site and deploys it automatically (see `.github/workflows/deploy.yml`). The deploy only uploads; files removed from the repo need deleting from the server by hand.
+Pushing to `main` builds the site and deploys it automatically (see `.github/workflows/deploy.yml`). It takes about a minute; watch progress in the repo's **Actions** tab.
+
+- **Deleted files:** the deploy only uploads, so files removed from the repo need deleting from the server by hand.
+- **Media in `src/resources`:** git-ignored (except the resume PDF), so upload new files to the server by hand.
+- **Skip a deploy:** add `[skip ci]` to the commit message.
+- **Deploy by hand:** on GitHub, open the repo's **Actions** tab → **Deploy** (left sidebar) → **Run workflow** (right side). It defaults to a dry run that only lists what would upload; untick "Dry run" for a real deploy.
 
 ## Production Notes
 
