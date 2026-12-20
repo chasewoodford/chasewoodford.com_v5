@@ -5,6 +5,9 @@ RewriteRule ^(.*)$ https://www.%{HTTP_HOST}/$1 [R=301,L]
 RewriteCond %{HTTPS} off
 RewriteRule (.*) https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
+# SEND FOLDERS WITHOUT AN INDEX PAGE TO THE HOMEPAGE
+RewriteRule ^(projects|blog)/?$ / [R=302,L]
+
 # START GZIP COMPRESSION
 <IfModule mod_gzip.c>
 mod_gzip_on Yes
