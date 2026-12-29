@@ -18,7 +18,8 @@ linear, one-path flow with more options and more flexible navigation. I also bui
 electronic consent and in-app chart data surveys, all in Objective-C and UIKit. I brought the same changes to our
 <a href="https://play.google.com/store/apps/details?id=com.verilogue.recorder" title="Verilogue Recorder on Google Play">Android app</a>, too.
 
-[Screenshot of old vs. new app]
+<div class="text-center"><img class="mw-100 mb-2" src="highlight-recorder-001.png" alt="Three versions of the Recorder home screen, from the original to the final dashboard"></div>
+<p class="text-center small text-muted mb-4">The Recorder home screen through several of its first iterations.</p>
 
 Key updates include:
 
@@ -38,7 +39,7 @@ In the legacy app, the launch screen and the sign-in form were two separate view
 physician could even enter their credentials. I removed the old `LoginView` entirely and moved the sign-in inputs and 
 logic onto the app's main view, alongside a refreshed logo and a vector line illustration that gave the screen some personality.
 
-[Screenshot of redesigned login screen]
+<div class="text-center"><img class="mw-100 mb-4" src="highlight-recorder-002.png" alt="Redesigned login screen highlight"></div>
 
 A few smaller details made a big difference. I added a scroll view and keyboard handler so the inputs stayed
 visible on smaller devices, fixed the return key behavior, and made sure the Sign In button re-enabled after a failed
@@ -61,7 +62,7 @@ As the app took on more responsibilities, a single stack of screens wasn't going
     <li><strong>Account</strong>: the physician's account details, plus a new Contact Us form for messaging their Panel Manager</li>
 </ul>
 
-[Screenshot of tab bar with Process & Upload badge]
+<div class="text-center mb-3"><img class="mw-100 my-4 shadow border" src="highlight-recorder-003.png" alt="Tab bar with Process &amp; Upload badge highlight"></div>
 
 One small touch I liked was a badge on the Process & Upload tab showing how many recordings were waiting to be uploaded.
 It's a tiny utility, but it gives physicians a persistent reminder without being obtrusive:
@@ -78,27 +79,18 @@ The badge updates when the app first loads and every time the Dashboard appears.
 awkward behavior. Previously, deleting the last recording in the list kicked the user back to the Dashboard;
 now the user stays on the Process & Upload tab and sees a friendly empty state explaining what to do next.
 
-[Screenshot of Account view or Contact Us form]
-
 Along the way I moved the nav bar management code out of the base view controller and into the main view controller,
 which simplified how each screen configured its own navigation. When iOS 15 changed the default look of nav bars,
 I added a small appearance fix to keep ours looking and behaving the way they had before.
 
 <h4 id="dashboard" class="mt-5 mb-3">New Quota Dashboard</h4>
 
-My first pass at the Dashboard kept things simple: two cards that let physicians start a new interaction or review the ones waiting on the device. I
-built a small card utility, `UIView+Card`, that applied a consistent border, corner radius, and drop shadow, and in a
-later update made the entire card tappable rather than just the button inside it, while shrinking the cards to reduce
-their footprint on smaller screens.
+My first pass at the Dashboard kept things simple: two tappable cards, built with a small `UIView+Card` utility, for
+starting a new interaction or reviewing the ones waiting on the device. It eventually became the physician's view into
+their monthly research quotas, with a personal greeting, their earnings, and a card for each available research
+opportunity showing how many interactions they've submitted and how many have been processed against the quota.
 
-[Screenshot of earlier dashboard design]
-
-Eventually, the Dashboard became the physician's view into their monthly research quotas. At the top, a greeting addresses 
-the physician by name, followed by their earnings. Below that, an Available Research section lists a card for each 
-research opportunity available to them that month. Each card shows the research opportunity's name, how many interactions 
-they've submitted and how many have been processed against the quota, and a "Tap to Start Recording" call to action.
-
-[Screenshot of quota dashboard with interaction type cards]
+<div class="text-center mb-3"><img class="mw-100 my-4 shadow border" src="highlight-recorder-004.png" alt="Quota dashboard highlight"></div>
 
 Each card is its own XIB-backed view, `InteractionTypeCard`, built and positioned in a scroll view at runtime. To give
 the Dashboard a bit of life, I wrote a small `AnimationsUtil` and used it to stagger the cards fading in, each one a
@@ -131,20 +123,17 @@ The first asks, "How is the interaction taking place?" with options for In-Perso
 you plan to verify consent?" with options to Take Picture, for paper consent forms signed in person, or Enter Code, for
 electronic consent through a web browser.
 
-[Screenshot of "How is the interaction taking place?" view]
-
-[Screenshot of "How do you plan to verify consent?" view]
+<div class="text-center"><img class="mw-100 my-4" src="highlight-recorder-005.png" alt="Consent questions highlight"></div>
 
 When a physician chooses Enter Code, the app requests a one-time-use code from
 the server and displays it alongside a web address, with simple instructions: tell the patient to open a browser, go
 to the address, and enter the code. The patient then reviews and agrees to an e-signature disclosure, a HIPAA
 authorization, and a participation confirmation on their own device.
 
-[Screenshot of consent code view]
+<div class="text-center"><img class="mw-100 my-4" src="highlight-recorder-006.png" alt="Consent code and status highlight"></div>
 
-While the patient works through the consent form, the app checks the consent status with the server and shows a 
-progress indicator so the physician knows something is happening. Once consent is confirmed, the app prompts the
-physician to begin recording.
+While the patient works through the consent form, the app checks their status with the server and checks off each step,
+so the physician can follow along. Once consent is confirmed, the app prompts the physician to begin recording.
 
 I built the three consent views and their controllers, plus the progress indicators (with a fallback for older iOS
 versions), the validation that required a consent photo before continuing on the picture path, and a fix to reduce the
@@ -161,15 +150,13 @@ Recordings waiting to be processed live in the Process & Upload tab, where each 
 hint for what to do next. Tapping a recording opens the Process Interaction view, where the physician can replay the 
 recording to reorient themselves before tapping Next to begin answering questions.
 
-[Screenshot of Process & Upload list]
-
-[Screenshot of Process Interaction view]
+<div class="text-center"><img class="mw-100 my-4" src="highlight-recorder-007.png" alt="Process &amp; Upload list highlight"></div>
 
 The survey supports a variety of question types, each with its own view: text inputs, single and multi selects, a
 searchable filter select for long option sets, and a container summary view for repeating items, where a physician can
 add as many entries to a list as needed. Many questions also support "Unknown" and "Other, please specify" responses.
 
-[Screenshot of 2-3 question types side by side, e.g. single select, filter select, blood pressure]
+<div class="text-center"><img class="mw-100 my-4" src="highlight-recorder-009.png" alt="Survey question types highlight: single select, searchable multi select, and repeating list"></div>
 
 I designed and styled each of these views, along with the survey navigation: Prev and Next buttons, an Exit button that 
 lets physicians save their progress and come back, and a Clear Responses option, with a confirmation prompt, for 
@@ -181,20 +168,22 @@ constraint fixes so every view held up on the smallest supported device, the fir
 
 Early in the project, I established the app's first real design system in code: a set of
 brand color constants, the Noto Sans and Oswald typefaces, a `UIButton+StandardButton` category for consistently sized
-and styled buttons, the card utility mentioned above, and a subtle glow animation on the recording controls. I also 
-introduced a new app icon built from the Verilogue chevrons.
+and styled buttons, the card utility mentioned above, and a subtle glow animation on the recording controls.
 
 <pre class="rounded-4 mb-3"><code class="language-objectivec">#define UI_COLOR_BRAND_PRIMARY [UIColor colorWithRed:29.0/255.0 green:54.0/255.0 blue:93.0/255.0 alpha:1.0] // #1D365D
 #define UI_COLOR_BRAND_GREEN   [UIColor colorWithRed:61.0/255.0 green:139.0/255.0 blue:64.0/255.0 alpha:1.0] // #3D8B40
 #define UI_COLOR_BRAND_WARN    [UIColor colorWithRed:242.0/255.0 green:90.0/255.0 blue:2.0/255.0 alpha:1.0]  // #F25A02</code></pre>
 
-Later, I refreshed the app icon, logo assets, and colors across every screen to match Verilogue's company-wide rebrand.
+Later, I updated the logo assets and colors across every screen to match Verilogue's company-wide rebrand, and replaced
+the original chevrons app icon with the new speech bubble.
 
-[Screenshot of old vs. new app icon]
+<div class="text-center mb-3"><img class="mw-100 my-4" src="highlight-recorder-008.png" alt="Original and rebranded app icons highlight"></div>
 
-[COLLATERAL: what collateral material you created, e.g. physician onboarding guides, App Store screenshots, emails]
+I also created the collateral material that introduced physicians to the app: a step-by-step guide that walks them
+through everything from signing in to uploading a finished recording, and a one-page checklist of what to do before,
+during, and after a visit. For the App Store and Google Play, I put together the screenshots and wrote the listings.
 
-[Screenshot of collateral material]
+<div class="text-center"><img class="mw-100 my-4" src="highlight-recorder-010.png" alt="Mobile app guide and recording checklist highlight"></div>
 
 <h4 id="localization" class="mt-5 mb-3">Streamlined Localization</h4>
 
