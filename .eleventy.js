@@ -1,6 +1,23 @@
 const pluginDate = require("eleventy-plugin-date");
 const syntaxHighlight = require("@11ty/eleventy-plugin-syntaxhighlight");
 const { DateTime } = require("luxon");
+const { spawn } = require("child_process");
+
+async function openBrowserWhenReady(url) {
+	for (let tries = 0; tries < 30; tries++) {
+		try {
+			await fetch(url);
+			break;
+		} catch {
+			await new Promise((resolve) => setTimeout(resolve, 500));
+		}
+	}
+	const [command, args] = {
+		win32: ["cmd", ["/c", "start", "", url]],
+		darwin: ["open", [url]],
+	}[process.platform] || ["xdg-open", [url]];
+	spawn(command, args, { stdio: "ignore", detached: true }).unref();
+}
 
 module.exports = (config) => {
 
@@ -28,6 +45,16 @@ module.exports = (config) => {
 	// Reload the dev server when webpack rebuilds main.js / main.css
 	config.setServerOptions({
 		watch: ["dist/main.js", "dist/main.css"],
+	});
+
+	// Open the site in the default browser once per `npm start`. Runs in the
+	// background (not awaited) because the server only starts after this event,
+	// then waits up to 15 seconds for the server to answer before opening.
+	let browserOpened = false;
+	config.on("eleventy.after", ({ runMode }) => {
+		if (runMode !== "serve" || browserOpened) return;
+		browserOpened = true;
+		openBrowserWhenReady("http://localhost:8080/");
 	});
 
 	config.addFilter("shortDate", (dateObj) => {
