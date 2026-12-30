@@ -45,4 +45,10 @@ module.exports = {
 			new CssMinimizerPlugin(),
 		],
 	},
+	// Size limits are measured before compression. main.css and main.js
+	// together are ~340 KB on disk but only ~67 KB gzipped over the wire,
+	// so allow 400 KB combined; each file keeps webpack's 244 KB default.
+	performance: {
+		maxEntrypointSize: 400 * 1024,
+	},
 }
