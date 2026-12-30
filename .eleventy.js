@@ -2,6 +2,21 @@ const pluginDate = require("eleventy-plugin-date");
 const syntaxHighlight = require("@11ty/eleventy-plugin-syntaxhighlight");
 const { DateTime } = require("luxon");
 const { spawn } = require("child_process");
+const fs = require("fs");
+const path = require("path");
+
+// Inline a Bootstrap Icons SVG, e.g. {% icon "github" %}. Any icon name from
+// https://icons.getbootstrap.com works; an unknown name fails the build.
+function icon(name) {
+	const file = path.join(__dirname, "node_modules/bootstrap-icons/icons", `${name}.svg`);
+	if (!/^[a-z0-9-]+$/.test(name) || !fs.existsSync(file)) {
+		throw new Error(`Unknown Bootstrap icon: "${name}"`);
+	}
+	return fs.readFileSync(file, "utf8")
+		.replace(/\s*\n\s*/g, "")
+		.replace(/ width="16" height="16"/, "")
+		.replace("<svg ", '<svg aria-hidden="true" focusable="false" ');
+}
 
 async function openBrowserWhenReady(url) {
 	for (let tries = 0; tries < 30; tries++) {
@@ -56,6 +71,8 @@ module.exports = (config) => {
 		browserOpened = true;
 		openBrowserWhenReady("http://localhost:8080/");
 	});
+
+	config.addShortcode("icon", icon);
 
 	config.addFilter("shortDate", (dateObj) => {
 		return DateTime.fromJSDate(dateObj).toFormat("LLL yyyy");

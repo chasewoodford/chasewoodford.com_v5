@@ -6,6 +6,15 @@ p, li {
 	text-wrap: pretty;
 }
 
+// Bootstrap Icons inlined as SVG by the `icon` shortcode (.eleventy.js):
+// sized and aligned like the icon font, so they scale with the text
+.bi {
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	vertical-align: -.125em;
+}
+
 #logo {
 	filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(1px 0 0 #fff) drop-shadow(0 2px 5px rgba(0,0,0,0.2));
 	transition: all 250ms ease;

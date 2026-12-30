@@ -16,20 +16,20 @@ pagination:
                 <ul class="pagination pagination-posts mb-0">
                     {% if pagination.href.previous %}
                         <li class="page-item">
-                            <a class="page-link px-1" href="{{ pagination.href.previous }}" title="Newer Posts"><i class="bi bi-caret-left-fill"></i></a>
+                            <a class="page-link px-1" href="{{ pagination.href.previous }}" title="Newer Posts">{% icon "caret-left-fill" %}</a>
                         </li>
                     {% else %}
                         <li class="page-item disabled">
-                            <a class="page-link px-1" href="{{ pagination.href.previous }}" title="Newer Posts"><i class="bi bi-caret-left-fill"></i></a>
+                            <a class="page-link px-1" href="{{ pagination.href.previous }}" title="Newer Posts">{% icon "caret-left-fill" %}</a>
                         </li>
                     {% endif %}
                     {% if pagination.href.next %}
                         <li class="page-item">
-                            <a class="page-link px-1" href="{{ pagination.href.next }}" title="Older Posts"><i class="bi bi-caret-right-fill"></i></a>
+                            <a class="page-link px-1" href="{{ pagination.href.next }}" title="Older Posts">{% icon "caret-right-fill" %}</a>
                         </li>
                     {% else %}
                         <li class="page-item disabled">
-                            <a class="page-link px-1" href="{{ pagination.href.next }}" title="Older Posts"><i class="bi bi-caret-right-fill"></i></a>
+                            <a class="page-link px-1" href="{{ pagination.href.next }}" title="Older Posts">{% icon "caret-right-fill" %}</a>
                         </li>
                     {% endif %}
                 </ul>

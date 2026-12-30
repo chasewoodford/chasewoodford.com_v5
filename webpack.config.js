@@ -36,11 +36,6 @@ module.exports = {
 					}
 				]
 			},
-			{
-				// Bootstrap icons processing
-				test: /\.woff($|\?)|\.woff2($|\?)|\.ttf($|\?)|\.eot($|\?)|\.svg($|\?)/i,
-				type: 'asset/resource',
-			},
 		]
 	},
 	optimization: {
